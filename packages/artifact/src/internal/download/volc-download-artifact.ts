@@ -11,7 +11,8 @@ import {getGitHubWorkspaceDir} from '../shared/config'
 import {ArtifactNotFoundError} from '../shared/errors'
 import {createObjectStorageClient, handleError} from '../shared/tos-client'
 import {bucketName, defaultObjectKeyPrefix} from '../constants'
-import {DefaultArtifactClient} from '../volc-client'
+import {getArtifactFromTOS} from '../find/volc-get-artifact'
+import {listArtifactsFromTOS} from '../find/volc-list-artifacts'
 
 async function exists(path: string): Promise<boolean> {
   try {
@@ -55,15 +56,14 @@ async function downloadArtifactFromTOS(
   prefix: string,
   options?: DownloadArtifactOptions
 ): Promise<void> {
-  const artifactClient = new DefaultArtifactClient()
   const tosClient = await createObjectStorageClient()
 
   let artifacts: Artifact[] = []
   if (options?.artifactName) {
-    const response = await artifactClient.getArtifact(options.artifactName)
+    const response = await getArtifactFromTOS(options.artifactName, prefix)
     artifacts = [response.artifact]
   } else {
-    artifacts = (await artifactClient.listArtifacts()).artifacts
+    artifacts = await listArtifactsFromTOS(prefix)
   }
 
   if (artifacts.length === 0) {
