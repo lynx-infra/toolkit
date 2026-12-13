@@ -7,27 +7,23 @@ export async function getArtifactPublic(
   artifactName: string,
   workflowRunId: number,
   repositoryOwner: string,
-  repositoryName: string,
+  repositoryName: string
 ): Promise<GetArtifactResponse> {
-  const fileName = `${artifactName}.zip`
-  const objectKey = `artifacts/${repositoryOwner}/${repositoryName}/${workflowRunId}/${fileName}`
-
-  return await getArtifactFromTOS(artifactName, objectKey)
+  const prefix = `artifacts/${repositoryOwner}/${repositoryName}/${workflowRunId}`
+  return getArtifactFromTOS(artifactName, prefix)
 }
 
 export async function getArtifactInternal(
   artifactName: string
 ): Promise<GetArtifactResponse> {
-  const fileName = `${artifactName}.zip`
-  const objectKey = `${defaultObjectKeyPrefix}/${fileName}`
-
-  return await getArtifactFromTOS(artifactName, objectKey)
+  return getArtifactFromTOS(artifactName, defaultObjectKeyPrefix)
 }
 
-async function getArtifactFromTOS(
+export async function getArtifactFromTOS(
   artifactName: string,
-  objectKey: string
+  prefix: string
 ): Promise<GetArtifactResponse> {
+  const objectKey = `${prefix}/${artifactName}.zip`
   const client = await createObjectStorageClient()
 
   let data = {}
