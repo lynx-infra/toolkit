@@ -45,10 +45,7 @@ export async function listArtifactsFromTOS(
       prefix
     })
     for (const obj of data.Contents) {
-      const artifactName = obj.Key.slice(
-        defaultObjectKeyPrefix.length + 1,
-        obj.Key.length - 4
-      )
+      const artifactName = obj.Key.slice(prefix.length + 1, obj.Key.length - 4)
       artifacts.push({
         name: artifactName,
         id: 0,

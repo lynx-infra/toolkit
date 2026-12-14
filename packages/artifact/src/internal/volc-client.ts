@@ -51,16 +51,13 @@ If the error persists, please check whether Actions is operating normally at [ht
   ): Promise<DownloadArtifactResponse> {
     try {
       if (options?.findBy) {
-        const {
-          findBy: {repositoryOwner, repositoryName, workflowRunId},
-          ...downloadOptions
-        } = options
+        const {repositoryOwner, repositoryName, workflowRunId} = options.findBy
 
         return downloadArtifactPublic(
           repositoryOwner,
           repositoryName,
           workflowRunId,
-          downloadOptions
+          options
         )
       }
 

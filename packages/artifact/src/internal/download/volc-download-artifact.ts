@@ -5,7 +5,8 @@ import unzip from 'unzip-stream'
 import {
   Artifact,
   DownloadArtifactOptions,
-  DownloadArtifactResponse
+  DownloadArtifactResponse,
+  FindOptions
 } from '../shared/interfaces'
 import {getGitHubWorkspaceDir} from '../shared/config'
 import {ArtifactNotFoundError} from '../shared/errors'
@@ -30,7 +31,7 @@ export async function downloadArtifactPublic(
   repositoryOwner: string,
   repositoryName: string,
   workflowRunId: number,
-  options?: DownloadArtifactOptions
+  options?: DownloadArtifactOptions & FindOptions
 ): Promise<DownloadArtifactResponse> {
   const downloadPath = await resolveOrCreateDirectory(options?.path)
 
@@ -53,17 +54,20 @@ export async function downloadArtifactInternal(
 async function downloadArtifactFromTOS(
   downloadPath: string,
   prefix: string,
-  options?: DownloadArtifactOptions
+  options?: DownloadArtifactOptions & FindOptions
 ): Promise<void> {
   const artifactClient = new DefaultArtifactClient()
   const tosClient = await createObjectStorageClient()
 
   let artifacts: Artifact[] = []
   if (options?.artifactName) {
-    const response = await artifactClient.getArtifact(options.artifactName)
+    const response = await artifactClient.getArtifact(
+      options.artifactName,
+      options
+    )
     artifacts = [response.artifact]
   } else {
-    artifacts = (await artifactClient.listArtifacts()).artifacts
+    artifacts = (await artifactClient.listArtifacts(options)).artifacts
   }
 
   if (artifacts.length === 0) {
